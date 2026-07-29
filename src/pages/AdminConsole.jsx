@@ -121,11 +121,27 @@ export default function AdminConsole() {
 
   const renderMessageText = (text) => {
     return text.split('\n').map((line, idx) => {
-      let l = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      l = l.replace(/\*(.*?)\*/g, '<em>$1</em>');
-      return <span key={idx}>{idx > 0 && <br />}{Object.values(l)}</span>;
+      const parts = line.split('**');
+      return (
+        <span key={idx}>
+          {idx > 0 && <br />}
+          {parts.map((part, pIdx) => {
+            if (pIdx % 2 === 1) {
+              return <strong key={pIdx}>{part}</strong>;
+            }
+            const subParts = part.split('*');
+            return subParts.map((subPart, sIdx) => {
+              if (sIdx % 2 === 1) {
+                return <em key={sIdx}>{subPart}</em>;
+              }
+              return subPart;
+            });
+          })}
+        </span>
+      );
     });
   };
+
 
   const isJoined = joinedRooms[activePhone] || false;
 

@@ -118,17 +118,29 @@ export default function ClientChat() {
     setPremiumCode(testCode);
   };
 
-  // Helper function to format message text (Markdown to HTML simple helper)
   const renderMessageText = (text) => {
-    const formatted = text
-      .split('\n')
-      .map((line, idx) => {
-        let l = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        l = l.replace(/\*(.*?)\*/g, '<em>$1</em>');
-        return <span key={idx}>{idx > 0 && <br />}{Object.values(l)}</span>;
-      });
-    return formatted;
+    return text.split('\n').map((line, idx) => {
+      const parts = line.split('**');
+      return (
+        <span key={idx}>
+          {idx > 0 && <br />}
+          {parts.map((part, pIdx) => {
+            if (pIdx % 2 === 1) {
+              return <strong key={pIdx}>{part}</strong>;
+            }
+            const subParts = part.split('*');
+            return subParts.map((subPart, sIdx) => {
+              if (sIdx % 2 === 1) {
+                return <em key={sIdx}>{subPart}</em>;
+              }
+              return subPart;
+            });
+          })}
+        </span>
+      );
+    });
   };
+
 
   return (
     <div className="client-chat-page">
