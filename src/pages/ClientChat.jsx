@@ -18,8 +18,10 @@ export default function ClientChat() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [agentOnline, setAgentOnline] = useState(false);
+  const [agentTyping, setAgentTyping] = useState(false); // Typing state
 
   const messagesEndRef = useRef(null);
+  const typingTimeoutRef = useRef(null);
 
   useEffect(() => {
     // Scroll to bottom on new messages
@@ -48,11 +50,20 @@ export default function ClientChat() {
       setAgentOnline(agentOnline);
     });
 
+    // Listen to typing event
+    socket.on('display_typing', ({ isTyping, role }) => {
+      if (role === 'agent') {
+        setAgentTyping(isTyping);
+      }
+    });
+
     return () => {
       socket.emit('leave_room', { phone: user.phone, role: 'member' });
       socket.disconnect();
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     };
   }, [user]);
+
 
   const handleVerify = async (e) => {
     e.preventDefault();
@@ -96,8 +107,25 @@ export default function ClientChat() {
     }
   };
 
+  const handleInputChange = (e) => {
+    setInput(e.target.value);
+    if (!socket || !user) return;
+
+    socket.emit('typing', { phone: user.phone, isTyping: true, role: 'member' });
+
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+
+    typingTimeoutRef.current = setTimeout(() => {
+      socket.emit('typing', { phone: user.phone, isTyping: false, role: 'member' });
+    }, 1500);
+  };
+
   const handleSend = () => {
     if (!input.trim() || !user) return;
+
+    // Clear typing indicator on send
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    socket.emit('typing', { phone: user.phone, isTyping: false, role: 'member' });
 
     socket.emit('send_message', {
       phone: user.phone,
@@ -221,13 +249,18 @@ export default function ClientChat() {
                   {renderMessageText(msg.text)}
                 </div>
               ))}
+              {agentTyping && (
+                <div className="typing-indicator">
+                  <span></span><span></span><span></span>
+                </div>
+              )}
               <div ref={messagesEndRef} />
             </div>
             <div className="input-area">
               <input
                 type="text"
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={handleInputChange}
                 onKeyDown={handleKeyDown}
                 placeholder="Write a message..."
               />
@@ -238,6 +271,7 @@ export default function ClientChat() {
           </div>
         )}
       </div>
+
 
       {!user && (
         <div className="demo-helpers">

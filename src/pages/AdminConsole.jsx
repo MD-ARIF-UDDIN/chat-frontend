@@ -18,8 +18,10 @@ export default function AdminConsole() {
   const [input, setInput] = useState('');
   const [joinedRooms, setJoinedRooms] = useState({});
   const [showMobileFeed, setShowMobileFeed] = useState(false); // Mobile view control
+  const [memberTyping, setMemberTyping] = useState(false); // Member typing state
 
   const messagesEndRef = useRef(null);
+  const typingTimeoutRef = useRef(null);
 
   useEffect(() => {
     // Connect to Socket.io
@@ -35,6 +37,13 @@ export default function AdminConsole() {
 
     socket.on('session_updated', loadSessions);
 
+    // Listen to typing event
+    socket.on('display_typing', ({ isTyping, role }) => {
+      if (role === 'member') {
+        setMemberTyping(isTyping);
+      }
+    });
+
     loadSessions();
 
     const interval = setInterval(loadSessions, 10000);
@@ -42,8 +51,10 @@ export default function AdminConsole() {
     return () => {
       clearInterval(interval);
       socket.disconnect();
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     };
   }, [activePhone]);
+
 
   useEffect(() => {
     if (messagesEndRef.current) {
@@ -97,6 +108,19 @@ export default function AdminConsole() {
     setJoinedRooms((prev) => ({ ...prev, [activePhone]: true }));
   };
 
+  const handleInputChange = (e) => {
+    setInput(e.target.value);
+    if (!socket || !activePhone) return;
+
+    socket.emit('typing', { phone: activePhone, isTyping: true, role: 'agent' });
+
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+
+    typingTimeoutRef.current = setTimeout(() => {
+      socket.emit('typing', { phone: activePhone, isTyping: false, role: 'agent' });
+    }, 1500);
+  };
+
   const sendAgentMessage = () => {
     if (!input.trim() || !activePhone) return;
 
@@ -104,6 +128,10 @@ export default function AdminConsole() {
     if (!joinedRooms[activePhone]) {
       joinRoomAsAgent();
     }
+
+    // Clear typing timeout and emit stopped typing
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    socket.emit('typing', { phone: activePhone, isTyping: false, role: 'agent' });
 
     socket.emit('send_message', {
       phone: activePhone,
@@ -242,13 +270,18 @@ export default function AdminConsole() {
                     {renderMessageText(msg.text)}
                   </div>
                 ))}
+                {memberTyping && (
+                  <div className="typing-indicator">
+                    <span></span><span></span><span></span>
+                  </div>
+                )}
                 <div ref={messagesEndRef} />
               </div>
               <div className="input-area">
                 <input
                   type="text"
                   value={input}
-                  onChange={(e) => setInput(e.target.value)}
+                  onChange={handleInputChange}
                   onKeyDown={handleKeyDown}
                   placeholder="Reply to member..."
                 />
@@ -263,3 +296,4 @@ export default function AdminConsole() {
     </div>
   );
 }
+
