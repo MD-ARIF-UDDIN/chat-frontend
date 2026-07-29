@@ -5,7 +5,7 @@ import './ClientChat.css';
 // Configure BASE_URL
 const BASE_URL = window.location.origin.includes('localhost')
   ? window.location.origin.replace('5173', '5002') // Redirect Vite dev port to Express dev port
-  : 'https://chat-system-backend-tseba.onrender.com'; // <-- REPLACE THIS WITH YOUR RENDER URL
+  : 'https://chat-backend-dh33.onrender.com'; // Deployed Render backend URL
 
 let socket;
 
