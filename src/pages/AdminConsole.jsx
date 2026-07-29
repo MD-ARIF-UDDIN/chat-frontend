@@ -17,6 +17,7 @@ export default function AdminConsole() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [joinedRooms, setJoinedRooms] = useState({});
+  const [showMobileFeed, setShowMobileFeed] = useState(false); // Mobile view control
 
   const messagesEndRef = useRef(null);
 
@@ -64,6 +65,7 @@ export default function AdminConsole() {
     setActivePhone(phone);
     setActiveName(name);
     setActivePremiumCode(premiumCode);
+    setShowMobileFeed(true); // Open feed on mobile
 
     // Mark as read
     await fetch(`${BASE_URL}/api/chat/read/${phone}`, { method: 'POST' });
@@ -138,7 +140,7 @@ export default function AdminConsole() {
 
       <div className="console-container">
         {/* Sidebar */}
-        <div className="sidebar">
+        <div className={`sidebar ${showMobileFeed ? 'mobile-hidden' : ''}`}>
           <div className="sidebar-header">Active Chat Sessions</div>
           <div className="sessions-list">
             {sessions.length === 0 ? (
@@ -162,7 +164,7 @@ export default function AdminConsole() {
         </div>
 
         {/* Chat Feed */}
-        <div className={`chat-feed ${!activePhone ? 'empty' : ''}`}>
+        <div className={`chat-feed ${!activePhone ? 'empty' : ''} ${!showMobileFeed ? 'mobile-hidden' : ''}`}>
           {!activePhone ? (
             <div id="feedEmptyMessage">
               <i className="fa-solid fa-comment-slash"></i>
@@ -172,12 +174,31 @@ export default function AdminConsole() {
             <div className="feed-active">
               <div className="feed-header">
                 <div className="member-info">
-                  <h3>{activeName}</h3>
-                  <p>
-                    <i className="fa-solid fa-phone"></i> {activePhone} |{' '}
-                    <i className="fa-solid fa-star"></i> {activePremiumCode}
-                  </p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                    <button 
+                      className="back-btn" 
+                      onClick={() => setShowMobileFeed(false)}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: 'white',
+                        fontSize: '1.1rem',
+                        cursor: 'pointer',
+                        display: 'none' /* Will show in mobile CSS */
+                      }}
+                    >
+                      <i className="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                      <h3>{activeName}</h3>
+                      <p>
+                        <i className="fa-solid fa-phone"></i> {activePhone} |{' '}
+                        <i className="fa-solid fa-star"></i> {activePremiumCode}
+                      </p>
+                    </div>
+                  </div>
                 </div>
+
                 <div className="feed-actions">
                   <span className="mode-badge">
                     {isJoined ? (

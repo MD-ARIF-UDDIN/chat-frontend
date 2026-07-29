@@ -310,3 +310,61 @@
 .admin-console-page .send-btn:hover {
     background-color: var(--primary-hover);
 }
+
+/* Responsive Media Queries */
+@media (max-width: 768px) {
+    /* Header optimization */
+    .admin-console-page header {
+        padding: 10px 15px;
+    }
+    
+    .admin-console-page .logo {
+        font-size: 1rem;
+    }
+    
+    .admin-console-page .logo span span {
+        display: none; /* Hide agent console badge on mobile */
+    }
+
+    /* Stacking container */
+    .console-container {
+        grid-template-columns: 1fr;
+    }
+    
+    /* Toggle active view */
+    .mobile-hidden {
+        display: none !important;
+    }
+    
+    /* Show back button in active chat feed */
+    .back-btn {
+        display: block !important;
+    }
+    
+    /* Feed header adjustments */
+    .feed-header {
+        padding: 15px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .feed-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    /* Input padding optimization */
+    .admin-console-page .input-area {
+        padding: 10px 15px;
+    }
+    
+    .admin-console-page .messages-container {
+        padding: 15px;
+    }
+    
+    .admin-console-page .message {
+        max-width: 85%;
+    }
+}
+
